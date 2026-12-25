@@ -245,6 +245,8 @@ final class Store: ObservableObject {
     }
 
     /// The session that started this job, as the Claude app names it.
+    func openStarter(_ job: Job) { if let id = owners[job.id] { UnreadSessions.open(id) } }
+
     func startedBy(_ job: Job) -> String? {
         guard let id = owners[job.id], let s = jobs.first(where: { $0.id == id }) else { return nil }
         return sessionTitles[id] ?? SessionScan.name(project: s.project, folder: s.title)

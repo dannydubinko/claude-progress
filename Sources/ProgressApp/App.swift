@@ -16,6 +16,7 @@ enum Launcher {
         }
         if ProcessInfo.processInfo.environment["PROGRESS_SCAN"] != nil {   // for testing: print what the watcher sees
             for s in SessionScan.scan() ?? [] { print("session | \(s.name)") }
+            for j in JobStore.readAll() where j.kind == .claude { print("link | \(j.id) | \(UnreadSessions.link(j.id)?.absoluteString ?? "-")") }
             print("unread | \(UnreadSessions.load(JobStore.readAll(), remember: false).sorted())")
             print("still running a command | \(ProcessWatcher.busy(ProcessWatcher.rows()).sorted())")
             let rows = ProcessWatcher.rows(), seen = ProcessWatcher.scan(rows), reported = JobStore.readAll()

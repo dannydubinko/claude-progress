@@ -159,6 +159,9 @@ struct SessionsView: View {
         .padding(.horizontal, 10).padding(.vertical, 7)
         .background(RoundedRectangle(cornerRadius: t.cardRadius).fill(busy ? t.card : Color.clear))
         .overlay(RoundedRectangle(cornerRadius: t.cardRadius).stroke(s.state == .waiting ? color : t.cardBorder, lineWidth: 1))
+        .contentShape(Rectangle())
+        .onTapGesture { UnreadSessions.open(s.id) }
+        .help(s.state == .open ? "" : "Open this session in Claude")
     }
 
     func what(_ s: SessionLine) -> String {

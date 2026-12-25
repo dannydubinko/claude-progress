@@ -23,7 +23,7 @@ Then click the icon in the menu bar and choose **Connect Claude Code**. It tells
 
 ## What it shows
 
-- **Claude Code sessions**: Needs you, Working and Done. A blue dot marks a finished one you have not opened (Claude desktop app only).
+- **Claude Code sessions**: Needs you, Working and Done. A blue dot marks a finished one you have not opened. Click a session to open it. (Dot and click: Claude desktop app only.)
 - **Builds and tests**: any running `xcodebuild`, `swift build` or `swift test`, found by itself. It cannot show a percent or pass/fail for these.
 - **Simulators** that are switched on.
 - **Anything else** you report with the `progress` command (release, deploy, lint and more).
@@ -47,14 +47,14 @@ Everything stays on your Mac. Progress sends nothing anywhere.
 It **reads**:
 - the list of running programs, to find builds, tests and Claude sessions
 - Claude Code's session files in `~/.claude/projects`, only for the session's name
-- the Claude desktop app's session files, only to know when you last opened a session
+- the Claude desktop app's session files, to know when you last opened a session and to open it when you click
 - the list of switched-on simulators
 
 It **changes**:
 - `~/.progress`, its own folder
 - `~/.claude/settings.json`, only when you press Connect or Disconnect. It adds or removes its own five hooks and saves a copy of the old file first.
 
-The session names and the blue dot come from files Claude keeps for itself, so an update to Claude can break them.
+The session names, the blue dot and click-to-open rely on things Claude keeps for itself, so an update to Claude can break them.
 
 ## Report your own jobs
 

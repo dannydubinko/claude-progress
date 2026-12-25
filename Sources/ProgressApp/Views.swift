@@ -83,6 +83,7 @@ struct JobRow: View {
     let now: Date
     let animated: Bool
     var from: String? = nil
+    var onFrom: (() -> Void)? = nil
     var onTap: (() -> Void)?
 
     var elapsed: Double { (job.ended ?? now.timeIntervalSince1970) - job.started }
@@ -150,6 +151,9 @@ struct JobRow: View {
             if let from = from {
                 Text(from).font(t.font(11)).foregroundColor(t.dim).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .onTapGesture { onFrom?() }
+                    .help("Open this session in Claude")
             }
             JobBar(t: t, job: job, animated: animated)
             HStack {
@@ -298,7 +302,7 @@ struct PopupView: View {
                 }.frame(maxWidth: .infinity).padding(.vertical, 18)
             } else {
                 ForEach(rows) { j in
-                    JobRow(t: t, job: j, now: now, animated: !store.isStatic, from: store.startedBy(j)) { store.acknowledge(j) }
+                    JobRow(t: t, job: j, now: now, animated: !store.isStatic, from: store.startedBy(j), onFrom: { store.openStarter(j) }) { store.acknowledge(j) }
                 }
                 if let l = store.lastFinished.first(where: { $0.kind != .claude }), !rows.isEmpty {
                     HStack(spacing: 6) {
