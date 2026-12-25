@@ -248,14 +248,14 @@ final class Store: ObservableObject {
     }
 
     /// The session that started this job, as the Claude app names it.
-    /// Lights the row first and opens a beat later, so the light is seen before the Claude app comes forward.
+    /// A quick flash, then the Claude app a moment later so the flash is not hidden behind it.
     /// A session with no link (Terminal, or not reporting) does not light: nothing would happen.
     func open(session id: String, lighting row: String? = nil) {
         guard let url = UnreadSessions.link(id) else { return }
         let row = row ?? id
         lit = row
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { NSWorkspace.shared.open(url) }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in if self?.lit == row { self?.lit = nil } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { NSWorkspace.shared.open(url) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) { [weak self] in if self?.lit == row { self?.lit = nil } }
     }
     func openStarter(_ job: Job) { if let id = owners[job.id] { open(session: id, lighting: job.id) } }
 
