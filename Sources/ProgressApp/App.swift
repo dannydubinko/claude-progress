@@ -18,7 +18,10 @@ enum Launcher {
             for s in SessionScan.scan() ?? [] { print("session | \(s.name)") }
             print("unread | \(UnreadSessions.load(JobStore.readAll(), remember: false).sorted())")
             print("still running a command | \(ProcessWatcher.busy(ProcessWatcher.rows()).sorted())")
-            for j in ProcessWatcher.scan() { print("\(j.kind.rawValue) | \(j.project) | \(j.title) | \(j.state.rawValue) | \(Int(j.updated - j.started)) s | pid \(j.pid)") }
+            let rows = ProcessWatcher.rows(), seen = ProcessWatcher.scan(rows), reported = JobStore.readAll()
+            let owners = Owners.find(reported + seen, parents: Dictionary(rows.map { ($0.pid, $0.ppid) }, uniquingKeysWith: { a, _ in a }))
+            let titles = SessionTitles.load(reported)
+            for j in seen { print("\(j.kind.rawValue) | \(j.project) | \(j.title) | \(j.state.rawValue) | \(Int(j.updated - j.started)) s | pid \(j.pid) | from \(owners[j.id].map { titles[$0] ?? $0 } ?? "-")") }
             return
         }
         if let out = ProcessInfo.processInfo.environment["PROGRESS_RENDER"], !out.isEmpty {
@@ -67,6 +70,7 @@ enum RenderTool {
         var jobs = JobStore.readAll()
         jobs.sort { $0.started < $1.started }
         store.jobs = jobs
+        store.owners = Owners.find(jobs, parents: [:])
         store.sessionTitles = SessionTitles.load(jobs)
         store.unread = UnreadSessions.load(jobs, remember: false)
         if e["PROGRESS_SETTINGS"] != nil {

@@ -82,6 +82,7 @@ struct JobRow: View {
     let job: Job
     let now: Date
     let animated: Bool
+    var from: String? = nil
     var onTap: (() -> Void)?
 
     var elapsed: Double { (job.ended ?? now.timeIntervalSince1970) - job.started }
@@ -138,6 +139,10 @@ struct JobRow: View {
                 Text(job.title).font(t.font(t.flat ? 15 : 13, t.flat ? .heavy : .semibold))
                 Spacer()
                 Text(rightMain).font(t.font(12, .medium)).foregroundColor(job.state == .paused ? c : t.fg)
+            }
+            if let from = from {
+                Text("from \(from)").font(t.font(11)).foregroundColor(t.dim).lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             JobBar(t: t, job: job, animated: animated)
             HStack {
@@ -286,7 +291,7 @@ struct PopupView: View {
                 }.frame(maxWidth: .infinity).padding(.vertical, 18)
             } else {
                 ForEach(rows) { j in
-                    JobRow(t: t, job: j, now: now, animated: !store.isStatic) { store.acknowledge(j) }
+                    JobRow(t: t, job: j, now: now, animated: !store.isStatic, from: store.startedBy(j)) { store.acknowledge(j) }
                 }
                 if let l = store.lastFinished.first(where: { $0.kind != .claude }), !rows.isEmpty {
                     HStack(spacing: 6) {

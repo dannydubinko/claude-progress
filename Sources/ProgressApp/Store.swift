@@ -83,6 +83,8 @@ final class Store: ObservableObject {
     private var rotTimer: Timer?
     private var detected: [Job] = []
     private var busyClaude: Set<Int32> = []
+    private var parents: [Int32: Int32] = [:]
+    var owners: [String: String] = [:]
     @Published var openSessions: [OpenSession] = []
     @Published var sessionTitles: [String: String] = [:]
     @Published var unread: Set<String> = []
@@ -169,6 +171,7 @@ final class Store: ObservableObject {
             let rows = wantProcs ? ProcessWatcher.rows() : []
             let procs: [Job]? = wantProcs ? (watch ? ProcessWatcher.scan(rows) : []) : nil
             let busy: Set<Int32>? = wantProcs ? ProcessWatcher.busy(rows) : nil
+            let parents = Dictionary(rows.map { ($0.pid, $0.ppid) }, uniquingKeysWith: { a, _ in a })
             let open: [OpenSession]? = wantSessions ? SessionScan.scan() : nil
             let titles = wantSessions ? SessionTitles.load(list) : nil
             let unread = wantSessions ? UnreadSessions.load(list) : nil
@@ -185,6 +188,7 @@ final class Store: ObservableObject {
                 if let open = open { self.updateSessions(open) }
                 if let titles = titles, titles != self.sessionTitles { self.sessionTitles = titles }
                 if let busy = busy { self.busyClaude = busy }
+                if !parents.isEmpty { self.parents = parents }
                 if let unread = unread, unread != self.unread { self.unread = unread }
                 self.apply(list, warmth: w, refreshedWarmth: wantWarmth, sims: sims, procs: procs)
             }
@@ -220,6 +224,9 @@ final class Store: ObservableObject {
             for i in list.indices where list[i].state == .running { list[i].state = .paused }
         }
         list.sort { $0.started < $1.started }
+        // Remembered, so a job that has finished (its process is gone) still says who started it.
+        let ids = Set(list.map { $0.id })
+        owners = owners.filter { ids.contains($0.key) }.merging(Owners.find(list, parents: parents)) { _, new in new }
         for j in list {
             let old = prev[j.id]
             if !firstLoad, old != j.state {
@@ -235,6 +242,12 @@ final class Store: ObservableObject {
         }
         firstLoad = false
         if list != jobs { jobs = list }
+    }
+
+    /// The session that started this job, as the Claude app names it.
+    func startedBy(_ job: Job) -> String? {
+        guard let id = owners[job.id], let s = jobs.first(where: { $0.id == id }) else { return nil }
+        return sessionTitles[id] ?? SessionScan.name(project: s.project, folder: s.title)
     }
 
     func notify(_ title: String, _ body: String) {
