@@ -102,6 +102,13 @@ struct JobRow: View {
             return "running \(fmtDuration(elapsed))"
         }
     }
+    /// The coloured word beside it already says build or test, so the title is only what is being built.
+    var shortTitle: String {
+        if job.title == "swift build" || job.title == "swift test" { return job.project }
+        guard [.build, .test, .release].contains(job.kind) else { return job.title }
+        let name = job.title.replacingOccurrences(of: "^(Build|Tests|Release) · ", with: "", options: .regularExpression)
+        return name.replacingOccurrences(of: "-(Mac|macOS|iOS)$", with: "", options: .regularExpression)
+    }
     var left: String {
         switch job.state {
         case .failed: return job.detail ?? "tap to copy the first error"
@@ -136,12 +143,12 @@ struct JobRow: View {
             HStack {
                 Circle().fill(c).frame(width: 8, height: 8)
                 Text(job.kind.label.uppercased()).font(t.font(9, .bold)).foregroundColor(c)
-                Text(job.title).font(t.font(t.flat ? 15 : 13, t.flat ? .heavy : .semibold))
+                Text(shortTitle).font(t.font(t.flat ? 15 : 13, t.flat ? .heavy : .semibold)).lineLimit(1)
                 Spacer()
                 Text(rightMain).font(t.font(12, .medium)).foregroundColor(job.state == .paused ? c : t.fg)
             }
             if let from = from {
-                Text("from \(from)").font(t.font(11)).foregroundColor(t.dim).lineLimit(1)
+                Text(from).font(t.font(11)).foregroundColor(t.dim).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             JobBar(t: t, job: job, animated: animated)
