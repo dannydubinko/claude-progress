@@ -1,8 +1,25 @@
 # Progress
 
+> [!IMPORTANT]
+> **Progress needs macOS 13 or later.**
+
+## What is this app?
+
 A small Mac menu bar app that shows what your builds, tests and Claude Code sessions are doing.
 
 <img src="docs/popup.png" alt="The Progress pop-up" width="388">
+
+## How do I download it?
+
+Open Terminal, paste this line and press Return:
+
+```sh
+git clone https://github.com/dannydubinko/claude-progress.git && cd claude-progress && ./install.sh
+```
+
+Your Mac builds the app itself, so there is nothing to approve in System Settings. You need Apple's free developer tools: if they are missing, run `xcode-select --install` first.
+
+Then click the icon in the menu bar and choose **Connect Claude Code**. It tells you what it will change and asks first.
 
 ## What it shows
 
@@ -13,23 +30,15 @@ A small Mac menu bar app that shows what your builds, tests and Claude Code sess
 
 Pick from 12 menu bar styles and 8 colour themes in Settings.
 
-## Install
-
-You need macOS 13 or newer and Apple's free developer tools (`xcode-select --install`).
-
-```sh
-git clone https://github.com/dannydubinko/claude-progress.git
-cd claude-progress
-./install.sh
-```
-
-Your Mac builds the app itself, so there is nothing to approve in System Settings.
-
-Then click the icon in the menu bar and choose **Connect Claude Code**. It tells you what it will change and asks first.
+## Start at login and update
 
 To have it start by itself, turn on **Open Progress when I log in** under Settings, General.
 
-To update: `git pull`, then `./install.sh`.
+To update, run this in the `claude-progress` folder:
+
+```sh
+git pull && ./install.sh
+```
 
 ## What it reads and changes
 
