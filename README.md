@@ -2,7 +2,7 @@
 
 A small Mac menu bar app that shows what your builds, tests and Claude Code sessions are doing.
 
-![The Progress pop-up](docs/popup.png)
+<img src="docs/popup.png" alt="The Progress pop-up" width="388">
 
 ## What it shows
 
