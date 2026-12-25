@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 import ProgressCore
@@ -88,6 +89,8 @@ final class Store: ObservableObject {
     @Published var openSessions: [OpenSession] = []
     @Published var sessionTitles: [String: String] = [:]
     @Published var unread: Set<String> = []
+    /// What was just clicked, lit for a moment so you see the click landed.
+    @Published var lit: String? = nil
     private var simSeen: [String: Double] = [:]
     private var simNames: [String: String] = [:]
     @Published var systemDark: Bool = UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
@@ -245,7 +248,16 @@ final class Store: ObservableObject {
     }
 
     /// The session that started this job, as the Claude app names it.
-    func openStarter(_ job: Job) { if let id = owners[job.id] { UnreadSessions.open(id) } }
+    /// Lights the row first and opens a beat later, so the light is seen before the Claude app comes forward.
+    /// A session with no link (Terminal, or not reporting) does not light: nothing would happen.
+    func open(session id: String, lighting row: String? = nil) {
+        guard let url = UnreadSessions.link(id) else { return }
+        let row = row ?? id
+        lit = row
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { NSWorkspace.shared.open(url) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in if self?.lit == row { self?.lit = nil } }
+    }
+    func openStarter(_ job: Job) { if let id = owners[job.id] { open(session: id, lighting: job.id) } }
 
     func startedBy(_ job: Job) -> String? {
         guard let id = owners[job.id], let s = jobs.first(where: { $0.id == id }) else { return nil }

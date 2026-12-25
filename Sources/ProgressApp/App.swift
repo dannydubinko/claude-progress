@@ -74,6 +74,7 @@ enum RenderTool {
         store.owners = Owners.find(jobs, parents: [:])
         store.sessionTitles = SessionTitles.load(jobs)
         store.unread = UnreadSessions.load(jobs, remember: false)
+        store.lit = e["PROGRESS_LIT"]   // for testing: draw a row as just clicked
         if e["PROGRESS_SETTINGS"] != nil {
             let v = SettingsView(store: store).background(Color(nsColor: store.theme.dark ? NSColor(white: 0.16, alpha: 1) : NSColor(white: 0.95, alpha: 1)))
                 .environment(\.colorScheme, store.theme.dark ? .dark : .light)

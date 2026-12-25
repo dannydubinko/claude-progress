@@ -92,6 +92,8 @@ struct SessionsView: View {
     let t: Theme
     let lines: [SessionLine]
     let now: Double
+    var lit: String? = nil
+    var onOpen: (String) -> Void = { _ in }
     @AppStorage("openNeedsYou") private var openNeeds = true
     @AppStorage("openWorking") private var openWorking = true
     @AppStorage("openReady") private var openReady = false
@@ -137,6 +139,7 @@ struct SessionsView: View {
 
     func row(_ s: SessionLine, _ color: Color) -> some View {
         let busy = s.state != .ready
+        let clicked = lit == s.id
         return HStack(spacing: 9) {
             if busy {
                 Circle().fill(color).frame(width: 9, height: 9).padding(3).background(Circle().fill(color.opacity(0.22)))
@@ -157,10 +160,10 @@ struct SessionsView: View {
             Text(right(s)).font(t.font(11)).foregroundColor(t.dim)
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: t.cardRadius).fill(busy ? t.card : Color.clear))
-        .overlay(RoundedRectangle(cornerRadius: t.cardRadius).stroke(s.state == .waiting ? color : t.cardBorder, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: t.cardRadius).fill(clicked ? color.opacity(0.30) : (busy ? t.card : Color.clear)))
+        .overlay(RoundedRectangle(cornerRadius: t.cardRadius).stroke(clicked || s.state == .waiting ? color : t.cardBorder, lineWidth: clicked ? 2 : 1))
         .contentShape(Rectangle())
-        .onTapGesture { UnreadSessions.open(s.id) }
+        .onTapGesture { onOpen(s.id) }
         .help(s.state == .open ? "" : "Open this session in Claude")
     }
 

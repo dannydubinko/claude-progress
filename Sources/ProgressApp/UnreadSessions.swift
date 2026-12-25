@@ -1,4 +1,4 @@
-import AppKit
+import Foundation
 import ProgressCore
 
 /// Which finished sessions you have not looked at yet, like the blue dot in the Claude app.
@@ -42,10 +42,6 @@ enum UnreadSessions {
         let found = cache.values.filter { "claude-" + Paths.slug(String($0.id.prefix(12))) == jobID }
         guard let local = found.max(by: { $0.looked < $1.looked })?.local else { return nil }
         return URL(string: "claude://code/continue?session=\(local)")
-    }
-
-    static func open(_ jobID: String) {
-        if let url = link(jobID) { NSWorkspace.shared.open(url) }
     }
 
     private static func refresh() {

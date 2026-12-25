@@ -84,6 +84,7 @@ struct JobRow: View {
     let animated: Bool
     var from: String? = nil
     var onFrom: (() -> Void)? = nil
+    var lit = false
     var onTap: (() -> Void)?
 
     var elapsed: Double { (job.ended ?? now.timeIntervalSince1970) - job.started }
@@ -163,8 +164,8 @@ struct JobRow: View {
             }.font(t.font(11)).foregroundColor(t.dim)
         }
         .padding(t.flat ? EdgeInsets(top: 10, leading: bad ? 8 : 0, bottom: bad ? 8 : 4, trailing: bad ? 8 : 0) : EdgeInsets(top: 10, leading: 10, bottom: 10, trailing: 10))
-        .background(RoundedRectangle(cornerRadius: t.cardRadius).fill(bad ? c.opacity(0.10) : t.card))
-        .overlay(RoundedRectangle(cornerRadius: t.cardRadius).stroke(bad ? c : t.cardBorder, lineWidth: bad ? 1.5 : 1))
+        .background(RoundedRectangle(cornerRadius: t.cardRadius).fill(lit ? c.opacity(0.30) : (bad ? c.opacity(0.10) : t.card)))
+        .overlay(RoundedRectangle(cornerRadius: t.cardRadius).stroke(lit || bad ? c : t.cardBorder, lineWidth: lit ? 2 : (bad ? 1.5 : 1)))
         .overlay(alignment: .top) { if t.flat && !bad { Rectangle().fill(t.fg).frame(height: 2).offset(y: -2) } }
         .shadow(color: t.shadow ? Color.black.opacity(0.10) : .clear, radius: 2, y: 1)
         .contentShape(Rectangle())
@@ -302,7 +303,7 @@ struct PopupView: View {
                 }.frame(maxWidth: .infinity).padding(.vertical, 18)
             } else {
                 ForEach(rows) { j in
-                    JobRow(t: t, job: j, now: now, animated: !store.isStatic, from: store.startedBy(j), onFrom: { store.openStarter(j) }) { store.acknowledge(j) }
+                    JobRow(t: t, job: j, now: now, animated: !store.isStatic, from: store.startedBy(j), onFrom: { store.openStarter(j) }, lit: store.lit == j.id) { store.acknowledge(j) }
                 }
                 if let l = store.lastFinished.first(where: { $0.kind != .claude }), !rows.isEmpty {
                     HStack(spacing: 6) {
@@ -311,7 +312,7 @@ struct PopupView: View {
                     }.font(t.font(11)).foregroundColor(t.dim)
                 }
             }
-            if !lines.isEmpty { SessionsView(t: t, lines: lines, now: now.timeIntervalSince1970) }
+            if !lines.isEmpty { SessionsView(t: t, lines: lines, now: now.timeIntervalSince1970, lit: store.lit) { store.open(session: $0) } }
             if !store.always.isEmpty {
                 VStack(alignment: .leading, spacing: 7) {
                     Text("Running").font(t.font(11, .semibold)).foregroundColor(t.dim)
