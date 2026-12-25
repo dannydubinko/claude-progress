@@ -1,0 +1,66 @@
+# Progress
+
+A small Mac menu bar app that shows what your builds, tests and Claude Code sessions are doing.
+
+![The Progress pop-up](docs/popup.png)
+
+## What it shows
+
+- **Claude Code sessions**: Needs you, Working and Done. A blue dot marks a finished one you have not opened (Claude desktop app only).
+- **Builds and tests**: any running `xcodebuild`, `swift build` or `swift test`, found by itself. It cannot show a percent or pass/fail for these.
+- **Simulators** that are switched on.
+- **Anything else** you report with the `progress` command (release, deploy, lint and more).
+
+Pick from 12 menu bar styles and 8 colour themes in Settings.
+
+## Install
+
+You need macOS 13 or newer and Apple's free developer tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/dannydubinko/progress.git
+cd progress
+./install.sh
+```
+
+Your Mac builds the app itself, so there is nothing to approve in System Settings.
+
+Then click the icon in the menu bar and choose **Connect Claude Code**. It tells you what it will change and asks first.
+
+To have it start by itself, turn on **Open Progress when I log in** under Settings, General.
+
+To update: `git pull`, then `./install.sh`.
+
+## What it reads and changes
+
+Everything stays on your Mac. Progress sends nothing anywhere.
+
+It **reads**:
+- the list of running programs, to find builds, tests and Claude sessions
+- Claude Code's session files in `~/.claude/projects`, only for the session's name
+- the Claude desktop app's session files, only to know when you last opened a session
+- the list of switched-on simulators
+
+It **changes**:
+- `~/.progress`, its own folder
+- `~/.claude/settings.json`, only when you press Connect or Disconnect. It adds or removes its own five hooks and saves a copy of the old file first.
+
+The session names and the blue dot come from files Claude keeps for itself, so an update to Claude can break them.
+
+## Report your own jobs
+
+The command is at `~/.progress/bin/progress` once Claude Code is connected.
+
+```sh
+progress run --kind deploy --title "Deploy site" -- ./deploy.sh
+```
+
+## Remove it
+
+1. Settings, General: press **Disconnect**, and turn off **Open Progress when I log in**.
+2. Quit Progress and drag it from Applications to the Trash.
+3. Delete the `~/.progress` folder if you do not want its history.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). Progress is not made or endorsed by Anthropic.
