@@ -18,8 +18,8 @@ Pick from 12 menu bar styles and 8 colour themes in Settings.
 You need macOS 13 or newer and Apple's free developer tools (`xcode-select --install`).
 
 ```sh
-git clone https://github.com/dannydubinko/progress.git
-cd progress
+git clone https://github.com/dannydubinko/claude-progress.git
+cd claude-progress
 ./install.sh
 ```
 
