@@ -80,12 +80,20 @@ enum RenderTool {
         let title = e["PROGRESS_TITLE"] ?? ""
         let view = VStack(alignment: .leading, spacing: 14) {
             if !title.isEmpty { Text(title).font(.system(size: 13, weight: .semibold)).foregroundColor(store.theme.dark ? .white.opacity(0.7) : .black.opacity(0.6)) }
-            HStack(spacing: 14) {
-                Text("Wi-Fi").foregroundColor(store.theme.dark ? .white.opacity(0.7) : .black.opacity(0.6))
-                MenuLabel(store: store).foregroundColor(store.theme.dark ? .white : .black)
+            // Drawn like the right end of the Mac's menu bar, so it is clear where the icon lives.
+            HStack(spacing: 12) {
+                Text("Mac menu bar").font(.system(size: 11)).opacity(0.5).fixedSize()
+                Spacer(minLength: 8)
+                MenuLabel(store: store)
+                    .padding(.horizontal, 7)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(store.theme.dark ? Color.white.opacity(0.14) : Color.black.opacity(0.08)))
+                Image(systemName: "battery.75percent")
+                Text("9:41 AM").fixedSize()
             }
+            .foregroundColor(store.theme.dark ? .white : .black)
             .font(.system(size: 13, weight: .medium))
-            .padding(.horizontal, 14).padding(.vertical, 6)
+            .padding(.horizontal, 12).padding(.vertical, 4)
+            .frame(width: 340)
             .background(RoundedRectangle(cornerRadius: 8).fill(store.theme.dark ? Color(white: 1, opacity: 0.09) : Color(white: 1, opacity: 0.6)))
             PopupView(store: store)
                 .clipShape(RoundedRectangle(cornerRadius: store.theme.popRadius))
